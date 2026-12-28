@@ -1,0 +1,9 @@
+{
+  "name": "site-explorer",
+  "private": true,
+  "type": "module",
+  "description": "Headless Playwright helper used by the exploratory-tester subagent",
+  "dependencies": {
+    "playwright": "^1.58.0"
+  }
+}
