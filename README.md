@@ -45,6 +45,7 @@ mvn test
 | One class | `mvn test -Dtest=LoginPageTests` |
 | One test | `mvn test -Dtest=LoginPageTests#VerifyThatUserCanLoginWithValidCredentials` |
 | Firefox with 2 threads | `mvn test -Dbrowser=firefox -Dthreads=2` |
+| Record videos of failed tests | `mvn test -Dvideo=true` |
 | Suite from `testng.xml` | `mvn test -Dsurefire.suiteXmlFiles=testng.xml` |
 | Fail the build on test failures (CI) | `mvn test -DtestFailureIgnore=false` |
 
@@ -77,6 +78,11 @@ self-contained file. To serve the latest results instead, run:
 mvn allure:serve
 ```
 
+## Failure evidence
+
+Every failed test saves a screenshot to `target/evidence/`. With `-Dvideo=true` it also
+saves a video. The folder is emptied at the start of each run.
+
 ## Project structure
 
 ```text
@@ -85,6 +91,7 @@ src/main/java/utils/       Browser session, base test class and configuration
 src/main/resources/        testing.properties
 src/test/java/             Test classes, one per page, plus EndToEndTests
 test-cases/demoblaze/      Manual test cases and testing reports
+bug-reports/demoblaze/     Bug reports with screenshots and screen recordings
 testng.xml                 Full suite definition
 .claude/                   Claude Code skills, agents and site explorer
 ```

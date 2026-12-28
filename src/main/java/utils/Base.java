@@ -2,9 +2,11 @@ package utils;
 
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.assertions.PlaywrightAssertions;
+import org.testng.ITestResult;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 
+import java.nio.file.Path;
 import java.util.Properties;
 import java.util.regex.Pattern;
 
@@ -63,13 +65,28 @@ public class Base {
     }
 
     @AfterMethod(alwaysRun = true)
-    public void close()
+    public void close(ITestResult result)
     {
             BrowserFactory factory = browserFactory.get();
             if (factory != null)
             {
-                factory.tearDown();
-                browserFactory.remove();
+                Path evidence = null;
+                Path video = null;
+                try
+                {
+                    Page page = factory.getPage();
+                    if (page != null)
+                    {
+                        if (result.getStatus() == ITestResult.FAILURE) evidence = FailureEvidence.saveScreenshot(result, page);
+                        if (FailureEvidence.isVideoEnabled()) video = page.video().path();
+                    }
+                }
+                finally
+                {
+                    browserFactory.remove();
+                    factory.tearDown();
+                    FailureEvidence.keepOrDeleteVideo(video, evidence);
+                }
             }
     }
 }

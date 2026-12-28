@@ -30,7 +30,12 @@ public class BrowserFactory {
             default:
                 throw new IllegalArgumentException("This is not browser name");
         }
-        browserContext=browser.newContext(new Browser.NewContextOptions().setViewportSize(null));
+        Browser.NewContextOptions contextOptions = new Browser.NewContextOptions().setViewportSize(null);
+        if (FailureEvidence.isVideoEnabled())
+        {
+            contextOptions.setRecordVideoDir(FailureEvidence.rawVideos()).setRecordVideoSize(1280, 720);
+        }
+        browserContext=browser.newContext(contextOptions);
         page=browserContext.newPage();
         return page;
     }

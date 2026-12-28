@@ -41,6 +41,7 @@ mvn test -Dtest=LoginPageTests#VerifyThatUserCanLoginWithValidCredentials   # on
 mvn test -Dthreads=2 -Dbrowser=firefox                # parallelism / any testing.properties key
 mvn test -DtestFailureIgnore=false                    # CI gate: build fails on test failures
 mvn test -Dsurefire.suiteXmlFiles=testng.xml -Dheadless=true   # whole suite from testng.xml (all classes incl. knownBug)
+mvn test -Dvideo=true                                 # also record videos, kept only for failed tests
 mvn allure:serve                                      # open latest results in a browser
 ```
 
@@ -62,6 +63,8 @@ So `BUILD SUCCESS` does **not** mean all tests passed: read the
 - `utils.Base`: parent of every test class. Keeps one `BrowserFactory` per thread
   (`ThreadLocal`). `@BeforeMethod` opens the browser and navigates to `url`;
   `@AfterMethod` tears it down. Sets the web-first assertion timeout to 10 s.
+- `utils.FailureEvidence`: on every failed test `Base` saves a screenshot to `target/evidence/<test>-<id>/`, plus a
+  video with `-Dvideo=true`. The folder is emptied at the start of each run.
 - `pages.*Page`: page objects extending `pages.BasePage` (`clickOnElement`,
   `fillTextInElement`, `getElement`, `getAlertMessageAfter` for native alerts).
   Pages: Home, Login, Signup, Product, Cart, PlaceOrder, Contact, AboutUs.
@@ -85,6 +88,8 @@ So `BUILD SUCCESS` does **not** mean all tests passed: read the
   framework (read it before writing or changing tests).
 - Skill `allure-report`: after every test execution, checks that the Allure report is fresh (rebuilds it
   with `mvn allure:report` if not) and reports totals plus each failed/broken test. Use it after every run.
+- Skill `write-bug-report`: writes a bug report for every failed test, with screenshots and videos, to
+  `bug-reports/<site>/`. Use it after a run with failures.
 - Agent `exploratory-tester`: explores a URL with `.claude/explorer/explore.mjs`
   (Node + Playwright, its own `node_modules`) and writes test cases.
 - Agent `feature-coverage-reviewer`: compares the live site's features with the manual cases and automated tests,
